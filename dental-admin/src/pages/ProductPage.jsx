@@ -11,7 +11,8 @@ import {
   deleteDoc, 
   doc,
   collectionGroup,
-  query 
+  query,
+  where
 } from 'firebase/firestore';
 
 const ProductPage = () => {
@@ -46,9 +47,15 @@ const ProductPage = () => {
       setCatalogs(catalogList);
 
       // 2. Lấy tất cả sản phẩm
-      const q = query(collectionGroup(db, 'products'));
-      const querySnapshot = await getDocs(q);
+      // const q = query(collectionGroup(db, 'products'));
+      // const querySnapshot = await getDocs(q);
+      const q = query(
+        collectionGroup(db, 'products'), 
+        where('isActive', '==', true)
+      );
       
+      const querySnapshot = await getDocs(q);
+
       const listData = querySnapshot.docs.map((doc) => {
         const d = doc.data();
         return {
@@ -149,7 +156,13 @@ const ProductPage = () => {
       if (modalMode === 'add') {
         const parentId = formData.parentRef; 
         const subColRef = collection(db, "products_catalog", parentId, "products");
-        await addDoc(subColRef, { ...payload, createdAt: new Date() });
+        
+        await addDoc(subColRef, { 
+            ...payload, 
+            createdAt: new Date(),
+            isActive: true
+        });
+        
         alert("✅ Thêm mới thành công!");
       } else if (modalMode === 'edit') {
         const productDoc = doc(db, formData.refPath);
@@ -165,12 +178,21 @@ const ProductPage = () => {
   };
 
   const handleDelete = async (product) => {
-    if (window.confirm('Xóa vĩnh viễn sản phẩm này?')) {
+    if (window.confirm(`Bạn có chắc muốn xóa sản phẩm "${product.name}"?`)) {
       try {
         const productDoc = doc(db, product.refPath);
-        await deleteDoc(productDoc);
+        
+        await updateDoc(productDoc, {
+            isActive: false, 
+            updatedAt: new Date()
+        });
+
         fetchData();
-      } catch (error) { console.error(error); }
+        alert("Đã xóa sản phẩm thành công!");
+      } catch (error) { 
+        console.error("Lỗi xóa sản phẩm:", error);
+        alert("Có lỗi xảy ra khi xóa.");
+      }
     }
   };
 

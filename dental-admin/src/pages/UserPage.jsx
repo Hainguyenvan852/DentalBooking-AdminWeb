@@ -12,11 +12,12 @@ import {
   collection, 
   getDocs, 
   addDoc, 
-  updateDoc, 
-  deleteDoc, 
+  updateDoc,
+  deleteDoc,
   doc,
   collectionGroup, 
-  query 
+  query,
+  where
 } from 'firebase/firestore';
 
 const UserPage = () => {
@@ -108,7 +109,10 @@ const UserPage = () => {
       } else {
         // === LOGIC LẤY BỆNH NHÂN ===
         const usersRef = collection(db, 'users');
-        const querySnapshot = await getDocs(usersRef);
+        
+        const q = query(usersRef, where('role', '==', 'patient'));
+        
+        const querySnapshot = await getDocs(q);
 
         listData = querySnapshot.docs.map((doc) => {
           const d = doc.data();
@@ -244,8 +248,18 @@ const UserPage = () => {
   };
 
   const handleDelete = async (user) => {
-    if (window.confirm(`Xóa vĩnh viễn ${user.name}?`)) {
-      try { await deleteDoc(doc(db, user.refPath)); fetchData(); } catch (error) { console.error(error); }
+    if (window.confirm(`Bạn có chắc muốn xóa người dùng ${user.name} khỏi hệ thống?`)) {
+      try { 
+        await updateDoc(doc(db, user.refPath), { 
+            isActive: false,
+            deletedAt: new Date() 
+        }); 
+        
+        fetchData();
+      } catch (error) { 
+        console.error("Lỗi khi xóa:", error);
+        alert("Có lỗi xảy ra khi xóa người dùng.");
+      }
     }
   };
 

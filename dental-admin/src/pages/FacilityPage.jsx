@@ -107,12 +107,21 @@ const FacilityPage = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Xóa cơ sở này? Dữ liệu nhân sự và lịch hẹn liên quan sẽ bị ảnh hưởng!')) {
-      try { await deleteDoc(doc(db, "clinics", id)); fetchFacilities(); } catch (error) { console.error(error); }
+    if (window.confirm('Bạn có chắc muốn NGƯNG HOẠT ĐỘNG cơ sở này không?')) {
+      try { 
+        await updateDoc(doc(db, "clinics", id), {
+            isActive: false,
+            updatedAt: new Date()
+        }); 
+        
+        fetchFacilities();
+      } catch (error) { 
+        console.error("Lỗi khi cập nhật:", error); 
+        alert("Có lỗi xảy ra, vui lòng thử lại.");
+      }
     }
   };
 
-  // --- 3. XỬ LÝ CẤU HÌNH SLOT ---
   const handleOpenSlotConfig = (clinic) => {
       setSelectedClinic(JSON.parse(JSON.stringify(clinic))); // Deep copy để sửa không ảnh hưởng list gốc ngay
       setIsSlotModalOpen(true);
